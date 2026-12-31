@@ -93,7 +93,7 @@ button.noir{background:var(--ink);color:var(--bg);width:100%;min-height:60px;fon
 <script>
 {
 /* VERSION affichée sous les onglets : à chaque publication, n + 1 et date du jour */
-const VER={n:4,d:'27 déc. 2026'};
+const VER={n:5,d:'31 déc. 2026'};
 /* ---------- Données ---------- */
 const DB=[2.5,3.5,4.5,5.5,6.5,8,9,10,11.5,13.5,16,18,20.5,22.5,24];
 const ZN={pec:'Pectoraux',dos:'Dos',epa:'Épaules',bras:'Bras',jam:'Jambes',fes:'Fessiers',abd:'Abdos'};
@@ -952,7 +952,7 @@ function note(p){const c=C(),e=X[p.id],f=p.f||'correct',t=p.t;c.done[p.di]={id:p
 /* réglages rares : charge, fiche, remplacer, passer, corriger, terminer */
 function opt(){const c=C(),s=c.st[c.i],b=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`;c.tm?.at&&s?.k==='s'&&(c.tm=null,render());
   if(s?.k!=='s'){sheet(`<h2 style="margin-top:0">Options</h2>${b('quit','Terminer la séance','style="width:100%"')}`);return}
-  const e=X[s.id],t=tgt(s);sheet(`<h2 style="margin-top:0">${e.n}</h2>${loaded(e)&&!s.w?`<p class="mut">Charge, gardée pour les séries suivantes</p>${stepper('kgs',0,kt(e,t.l))}`:''}<div class="duo" style="margin-top:14px;gap:8px">${b('info','Fiche',`data-v="${e.id}"`)}${s.w?b('wskip','Passer la série'):b('pswap','Remplacer')+b('pskip','Passer l’exercice')}${(c.pend||[]).length&&!c.rest?b('fix','Corriger la précédente'):''}</div><p>${b('quit','Terminer la séance','class="txt" style="width:100%"')}</p>`)}
+  const e=X[s.id],t=tgt(s);sheet(`<h2 style="margin-top:0">${e.n}</h2>${loaded(e)&&!s.w?`<p class="mut">Charge, gardée pour les séries suivantes et les prochains jours</p>${stepper('kgs',0,kt(e,t.l))}`:''}<div class="duo" style="margin-top:14px;gap:8px">${b('info','Fiche',`data-v="${e.id}"`)}${s.w?b('wskip','Passer la série'):b('pswap','Remplacer')+b('pskip','Passer l’exercice')}${(c.pend||[]).length&&!c.rest?b('fix','Corriger la précédente'):''}</div><p>${b('quit','Terminer la séance','class="txt" style="width:100%"')}</p>`)}
 function vSum(){const i=summary.i,l=S.logs[i],v=volOf(l);return`<section class="hero"><p style="margin:0">Séance terminée : ${esc(l.n)}, ${dfr(l.d,{weekday:'long',day:'numeric',month:'long'})}</p><h1 style="font-size:72px;margin-top:4px">${v?nk(v)+' kg':l.sets.length?pl(l.sets.length,'série'):l.c+' min'}</h1><p style="font-size:18px;font-weight:600">${ecart(i)}</p></section><div class="pad">
   ${l.kg||S.kg?'':`<div class="note"><label for="kg"><b>Ton poids, pour estimer les calories</b></label><div class="row" style="margin-top:8px"><input class="f" id="kg" data-c="kg" inputmode="decimal" placeholder="En kg"><button>Calculer</button></div></div>`}${synth(i)}
   <h2>Tes cumuls</h2><div class="list"><div><b>Cette semaine</b><br>${totT(since(per0('sem')))}</div><div><b>Ce mois-ci</b><br>${totT(since(per0('mois')))}</div></div>${METH}
@@ -969,7 +969,27 @@ let tt=0,tundo=null;
 function toast(m,u){const t=$('toast');t.innerHTML=`<span>${m}</span>${u?'<button data-a="tundo">Annuler</button>':''}`;tundo=u||null;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6000)}
 function sheet(h){const d=$('dlg');d.innerHTML=h+'<p><button data-a="close" style="width:100%">Fermer</button></p>';if(!d.open)d.showModal();d.scrollTop=0}
 const ask=(t,b,a)=>sheet(`<h2 style="margin-top:0">${t}</h2><button class="go" data-a="${a}">${b}</button>`);
-function info(id){const e=X[id],b=S.ex[id];sheet(`<h2 style="margin-top:0">${e.n}</h2><p class="mut">${e.m}</p>${AN[id]?animH(id)+etapes(id):''}${b?`<div class="note">${b.c?'Charge à retrouver à la prochaine séance.':`Prochain objectif : ${b.u?`première série à ${lt(e,b.s[0].l)}, ${rt(e,b.s[0].r)} ; les autres à ${lt(e,b.l)}`:`${lt(e,b.l)}, ${b.s?setsT(e,b.s):rt(e,b.r)}`}`}${loaded(e)&&!e.zero&&!S.cur?`<br><button class="txt" data-a="recal" data-v="${id}">${b.c?'Annuler':'Retrouver ma charge'}</button>`:''}</div>`:''}${loaded(e)?`<p class="sm mut">${b?.l||!e.zero?`Je monte la charge à partir de ${hiE(e,b?.l??e.st)} répétitions à chaque série.`:`J’ajoute du poids à partir de ${e.hi} répétitions à chaque série.`}</p>`:''}<dl><dt>Position de départ</dt><dd>${e.a}</dd><dt>Exécution</dt><dd>${e.g}</dd><dt>Respiration</dt><dd>${e.b}</dd><dt>Erreurs fréquentes</dt><dd>${e.x}</dd><dt>Si c’est impossible ou gênant</dt><dd>${e.alt.map(a=>X[a].n).join(' ou ')}</dd></dl>`);drawA()}
+/* charge réglable dans la fiche : enregistrée tout de suite (S.ex, m : choisie par la personne, tenue toute la séance suivante).
+   F garde l'état à l'ouverture : on calcule toujours depuis lui, et revenir à la charge de départ remet tout comme avant */
+let F=null;
+const plansL=()=>[S.plan,S.lib].filter(Boolean);
+const liveT=id=>{const c=C();return c&&c.st.slice(c.i).some(s=>s.id===id)?c.tg[id]:null};
+const curL=(e,p)=>(liveT(e.id)||(p?.loads?.[e.id]!=null?{l:p.loads[e.id]}:S.ex[e.id]||presc(e,{forme:'normal'}))).l;
+const inP=id=>S.cur?null:plansL().find(p=>p===plan()&&p.items.some(q=>q.id===id));
+/* charge gardée pour les prochains jours, à partir de l'ancien objectif b */
+const baseL=(e,b,l)=>b&&!b.c&&b.l===l&&!b.u?{...b,d:Date.now(),m:1}:{l,r:b&&l<b.l?clamp(b.r,e.lo,hiE(e,l)):e.lo,d:Date.now(),m:1};
+function keepL(e,l,b){S.ex[e.id]=baseL(e,b,l);plansL().forEach(p=>{if(p.loads?.[e.id]!=null||!S.cur&&p.items.some(q=>q.id===e.id))(p.loads??={})[e.id]=l});if(S.cur)(S.cur.kl??={})[e.id]=l}
+/* séance en cours : nouvel objectif, tenu jusqu'à la fin, y compris après « Série pas finie ? » */
+function liveL(e,g,l,l0,ws){const c=C(),sc=scale(e,c.plan.eq),t={l,r:g.c?12:l>l0?e.lo:g.s?.[1]?.l===l?g.s[1].r:Math.min(g.r,hiE(e,l)),...(g.c&&{c:1})};
+  c.tg[e.id]=t;(c.man??={})[e.id]=1;c.pend?.forEach(p=>{if(p.id===e.id)p.k=1});c.st.forEach((s,i)=>{if(i>=c.i&&s.id===e.id&&s.w&&ws?.[i]!=null)s.l=sc[ix(sc,ws[i]*l/(l0||1))]});
+  if(c.un){const u=JSON.parse(c.un);u.tg[e.id]=t;u.man[e.id]=1;c.un=JSON.stringify(u)}feelN=null}
+function snapF(e){const c=C(),id=e.id,t=liveT(id);F={id,l:curL(e,inP(id)),ex:S.ex[id]&&clone(S.ex[id]),lo:plansL().map(p=>[p,p.loads?.[id]]),
+  ...(c&&{kl:c.kl?.[id]}),...(t&&{t:clone(t),man:c.man?.[id],un:c.un,pk:(c.pend||[]).map(p=>p.k),ws:c.st.map(s=>s.w?s.l:null)})}}
+function chargeH(e){const id=e.id,b=S.ex[id],t=liveT(id),l=curL(e,inP(id)),sc=scale(e,S.cur?.plan.eq),k=ix(sc,l),mv=l!==F.l;
+  const st=stepper('fk',0,lt(e,l)).replace('data-d="-1" aria-label="Moins"',`data-d="-1" aria-label="Moins lourd"${k?'':' disabled'}`).replace('data-d="1" aria-label="Plus"',`data-d="1" aria-label="Plus lourd"${sc[k+1]===undefined?' disabled':''}`);
+  const nx=t?`Prochaine série : ${rt(e,t.r)}`:!b?'':b.c?'Charge à retrouver à la prochaine séance.':b.l!==l?'':`Prochain objectif : ${b.u?`première série à ${lt(e,b.s[0].l)}, ${rt(e,b.s[0].r)} ; les autres à ${lt(e,b.l)}`:b.s?setsT(e,b.s):rt(e,b.r)}`;
+  return`<b>Ta charge</b>${sc.length>1?`<div style="margin:8px 0">${st}</div>`:`<p>${lt(e,l)}</p>`}<p class="sm" style="margin:0" role="status">${mv||b?.m?`<b>✓ Enregistrée</b> ${t?'pour ta prochaine série et les prochains jours.':'pour ta prochaine séance.'}`:t?'Modifie-la : elle servira dès la prochaine série et les prochains jours.':'Modifie-la : elle sera gardée pour ta prochaine séance.'}</p>${nx?`<p class="sm" style="margin:6px 0 0">${nx.replace(/\.?$/,'.')}</p>`:''}${b&&!e.zero&&!S.cur?`<button class="txt" data-a="recal" data-v="${id}">${b.c?'Annuler':'Retrouver ma charge'}</button>`:''}`}
+function info(id){const e=X[id],b=S.ex[id],ld=loaded(e);if(ld)snapF(e);sheet(`<h2 style="margin-top:0">${e.n}</h2><p class="mut">${e.m}</p>${ld?`<div class="note" id="fch">${chargeH(e)}</div>`:''}${AN[id]?animH(id)+etapes(id):''}${b&&!ld?`<div class="note">Prochain objectif : ${lt(e,b.l)}, ${b.s?setsT(e,b.s):rt(e,b.r)}</div>`:''}${ld?`<p class="sm mut">${b?.l||!e.zero?`Je monte la charge à partir de ${hiE(e,b?.l??e.st)} répétitions à chaque série.`:`J’ajoute du poids à partir de ${e.hi} répétitions à chaque série.`}</p>`:''}<dl><dt>Position de départ</dt><dd>${e.a}</dd><dt>Exécution</dt><dd>${e.g}</dd><dt>Respiration</dt><dd>${e.b}</dd><dt>Erreurs fréquentes</dt><dd>${e.x}</dd><dt>Si c’est impossible ou gênant</dt><dd>${e.alt.map(a=>X[a].n).join(' ou ')}</dd></dl>`);drawA()}
 const pick=(t,l,a)=>sheet(`<h2 style="margin-top:0">${t}</h2>${l.length?`<div class="list">${l.map(e=>`<button class="li" data-a="${a}" data-v="${e.id}"><span><b>${e.n}</b><span class="mut sm">${ZN[e.z]}, ${[...e.eq].map(q=>EQ[q]).join(' + ')}</span></span></button>`).join('')}</div>`:'<p>Aucun exercice compatible avec le matériel et les zones à ménager.</p>'}`);
 
 /* ---------- Son et écran ---------- */
@@ -989,7 +1009,7 @@ function go(){const c=C();mark();c.tm=null;feelN=null;seg0=-1;if(c.i>=c.st.lengt
 function stepEnd(){const c=C(),s=c.st[c.i];if(s.c)c.card+=s.c;c.i++;c.un=null;go()}
 function after(s){const c=C();c.i++;if(s.rest&&c.i<c.st.length)c.rest={t:Date.now(),end:Date.now()+s.rest*1000,id:s.id};go()}
 function finish(){const late=S.cur.hi&&!S.cur.card&&el()>=600+(4*S.cur.hi+9)*60;mark(1);const c=C(),p=c.plan,keep=p.forme==='fatigue'||c.dl,dec=[];
-  for(const id of new Set(c.done.map(d=>d.id))){const r=decide(X[id],c.done.filter(d=>d.id===id),keep,p.eq,c.man?.[id]);if(r.n)S.ex[id]={...r.n,d:Date.now()};dec.push({id,m:r.m})}
+  for(const id of new Set(c.done.map(d=>d.id))){const r=decide(X[id],c.done.filter(d=>d.id===id),keep,p.eq,c.man?.[id]),kl=c.kl?.[id];if(kl!=null&&r.n&&r.n.l!==kl){r.n=baseL(X[id],r.n,kl);r.m=`Ta charge choisie : ${lt(X[id],kl)}, objectif ${rt(X[id],r.n.r)}.`}if(r.n)S.ex[id]={...r.n,d:Date.now()};dec.push({id,m:r.m})}
   if(c.test){S.cur=null;try{lock?.release()}catch{}if(c.i>=c.st.length&&!c.skip)S.tp={k:c.test,a:c.set,b:''};else toast('Test arrêté, rien n’a été enregistré.');render();return}
   if(late)c.card=4*c.hi+9;
   let nt='';if(c.hi&&c.card&&c.hi===S.hi.m&&c.hi<4){if(++S.hi.k>=2){S.hi.m++;S.hi.k=0;nt=`Prochaine fois : 4 × ${S.hi.m} min.`}else nt=`Encore une séance à 4 × ${c.hi} min avant d’allonger.`}
@@ -1041,7 +1061,7 @@ fav:d=>{hist.push(JSON.stringify(plan()));S.plan=clone(S.favs[d.i].p);render();s
 favdel:d=>{const f=S.favs.splice(d.i,1)[0];render();toast('Version supprimée.',()=>{S.favs.push(f);render()})},
 reset:()=>{hist.push(JSON.stringify(plan()));S.plan=mk();render();scrollTo(0,0)},
 deload:()=>{S.deload=Date.now()+7*DAY;S.block=S.deload;S.plan=mk();render()},later:()=>{S.block+=7*DAY;render()},
-info:d=>info(d.v),geste:d=>{const i=+d.v.slice(1);sheet(`<h2 style="margin-top:0">${nom(d.v)}</h2>${geste(d.v)}<p>${d.v[0]==='s'?ST[i][1].split(' : ')[1]:[...MOB.haut,...MOB.bas][i]+'. 30 secondes, sans forcer.'}</p>`);drawA()},close:()=>$('dlg').close(),recal:d=>{const b=S.ex[d.v];if(b.c)delete b.c;else b.c=1;render();info(d.v)},zf:d=>{zoneF=d.v;render()},
+info:d=>info(d.v),geste:d=>{const i=+d.v.slice(1);sheet(`<h2 style="margin-top:0">${nom(d.v)}</h2>${geste(d.v)}<p>${d.v[0]==='s'?ST[i][1].split(' : ')[1]:[...MOB.haut,...MOB.bas][i]+'. 30 secondes, sans forcer.'}</p>`);drawA()},close:()=>$('dlg').close(),recal:d=>{const b=S.ex[d.v];if(b.c)delete b.c;else{b.c=1;delete b.m;plansL().forEach(p=>{if(p.loads)delete p.loads[d.v]})}render();info(d.v)},zf:d=>{zoneF=d.v;render()},
 logv:d=>{const l=S.logs[d.i];sheet(`<h2 style="margin-top:0">${esc(l.n)}</h2><p class="mut">${dfr(l.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>${volOf(l)?`<p class="val">${nk(volOf(l))} kg</p>`:''}<p>${ecart(+d.i)}</p>${synth(+d.i)}<p><button class="txt" data-a="logdel" data-i="${d.i}">Supprimer cette séance</button></p>`)},
 per:d=>{per=d.v;sel8=7;render()},met:d=>{met=d.v;render()},col:d=>{sel8=+d.i;render()},v3:d=>{vue3=d.v;render();scrollTo(0,0)},rec:d=>{chartEx=d.v;render();scrollTo({top:0,behavior:still?'auto':'smooth'})},
 logdel:d=>{$('dlg').close();const i=+d.i,l=S.logs.splice(i,1)[0];render();toast('Séance supprimée.',()=>{S.logs.splice(i,0,l);render()})},
@@ -1062,13 +1082,13 @@ imp:()=>{let o;try{o=JSON.parse($('imp').value)}catch{}if(o?.v!==1||!Array.isArr
   const old=S,n=fresh(),N=v=>Number(v)||0;n.level=LV[o.level]?o.level:'';n.kg=N(o.kg);n.plates=clamp(N(o.plates)||12,4,30);n.goal=GO[o.goal]?o.goal:'mixte';n.next=N(o.next);n.block=N(o.block);n.deload=N(o.deload);
   n.age=clamp(Math.round(N(o.age)),0,95);n.bx={n:clamp(N(o.bx?.n)||5,3,8),k:clamp(N(o.bx?.k),0,1)};n.hi={m:clamp(N(o.hi?.m)||2,2,4),k:clamp(N(o.hi?.k),0,1),a:o.hi?.a==='elliptique'?'elliptique':'rameur'};n.tset=String(o.tset||'');
   n.tests=(Array.isArray(o.tests)?o.tests:[]).filter(t=>N(t?.b)&&['rameur','elliptique'].includes(t.k)).map(t=>({d:N(t.d),k:t.k,a:String(t.a),b:N(t.b)}));
-  for(const k in o.ex||{})if(X[k]){const q=o.ex[k],s=Array.isArray(q.s)?q.s.slice(0,8).map(a=>({l:N(a?.l),r:N(a?.r)||X[k].lo})):[];n.ex[k]={l:N(q.l),r:N(q.r)||X[k].lo,d:N(q.d),...(s.length&&{s}),...(q.u&&s.length>1&&{u:1}),...(q.c&&{c:1})}};
+  for(const k in o.ex||{})if(X[k]){const q=o.ex[k],s=Array.isArray(q.s)?q.s.slice(0,8).map(a=>({l:N(a?.l),r:N(a?.r)||X[k].lo})):[];n.ex[k]={l:N(q.l),r:N(q.r)||X[k].lo,d:N(q.d),...(s.length&&{s}),...(q.u&&s.length>1&&{u:1}),...(q.c&&{c:1}),...(q.m&&{m:1})}};
   n.logs=o.logs.map(l=>({d:N(l.d),n:String(l.n),min:N(l.min),c:N(l.c),sets:(l.sets||[]).filter(s=>X[s.id]).map(s=>({id:s.id,l:N(s.l),r:N(s.r),f:FE.includes(s.f)?s.f:'correct'})),kg:N(l.kg),mh:N(l.mh),...(l.nt&&{nt:String(l.nt)}),...(N(l.hi)&&{hi:N(l.hi)}),...(typeof l.mu==='string'&&{mu:l.mu,...(l.lr?{lr:String(l.lr)}:{lb:1})}),dec:(Array.isArray(l.dec)?l.dec:[]).filter(q=>X[q?.id]).map(q=>({id:q.id,m:String(q.m)}))}));
   n.favs=(Array.isArray(o.favs)?o.favs:[]).filter(f=>f?.p?.items?.every(q=>EX.some(e=>e.id===q.id))&&TY[f.p.type]&&CA[f.p.cardio?.k]).map(f=>({n:String(f.n),p:{...mk(),type:f.p.type,name:String(f.n),dur:N(f.p.dur)||60,items:f.p.items.map(q=>({id:q.id,sets:clamp(N(q.sets),1,8),rest:clamp(N(q.rest),15,240),link:!!q.link})),cardio:{k:f.p.cardio.k,min:clamp(N(f.p.cardio.min),2,60),place:f.p.cardio.place==='debut'?'debut':'fin'},cSet:1}}));
   S=n;setGoal();S.next=GO[o.goal]?S.next%PROG.length:nextOf();hist=[];render();toast('Sauvegarde restaurée.',()=>{S=old;render()})},
 wipe:()=>ask('Effacer toutes tes données ?','Tout effacer','wipeok'),wipeok:()=>{$('dlg').close();const old=S;S=fresh();hist=[];render();toast('Données effacées.',()=>{S=old;render()})},
 tundo:()=>{const u=tundo;$('toast').hidden=true;u?.()},
-start:()=>{wake();const p=clone(plan()),tg={};p.items.forEach(q=>{const e=X[q.id],t=tg[q.id]=presc(e,p);if(isCal(e,p)){t.r=12;t.c=1;delete t.s}});S.cur={goal:S.goal,man:Object.fromEntries(Object.keys(p.loads||{}).map(k=>[k,1])),plan:p,n:pname(p),st:build(p),i:0,tg,done:[],card:0,t0:Date.now(),tm:null,rest:null,un:null,dl:dl(),met:0,mus:0,act:0,mk:null};$('toast').hidden=true;go()},
+start:()=>{wake();const p=clone(plan()),tg={};p.items.forEach(q=>{const e=X[q.id],t=tg[q.id]=presc(e,p);if(isCal(e,p)){t.r=12;t.c=1;delete t.s}});S.cur={goal:S.goal,man:Object.fromEntries([...Object.keys(p.loads||{}),...p.items.map(q=>q.id).filter(k=>S.ex[k]?.m&&S.ex[k].l===tg[k].l)].map(k=>[k,1])),plan:p,n:pname(p),st:build(p),i:0,tg,done:[],card:0,t0:Date.now(),tm:null,rest:null,un:null,dl:dl(),met:0,mus:0,act:0,mk:null};$('toast').hidden=true;go()},
 quit:()=>ask('Terminer la séance maintenant ?','Terminer','quitok'),quitok:()=>{$('dlg').close();const c=C();if(!c.rest&&!c.pc&&!c.end&&c.pend?.some(p=>!p.f)){c.end=1;c.fix=0;go2();return}finish()},endok:()=>finish(),
 ttog:()=>{wake();const c=C();if(c.tm?.at)c.tm={e:el(),at:0};else{c.tm={e:el(),at:Date.now()};if(seg0<0)seg0=segAt(c.st[c.i].g,c.tm.e)[0]}render()},
 tnext:()=>{const c=C(),g=c.st[c.i].g,[i]=segAt(g,el());if(i>=g.length-1)return stepEnd();const e=g.slice(0,i+1).reduce((s,q)=>s+q.s,0);c.tm={e,at:c.tm?.at?Date.now():0};seg0=i+1;render()},
@@ -1082,8 +1102,14 @@ nr:d=>{const p=C().pend[d.i];p.r=clamp(p.r+(X[p.id].t==='tm'?5:1)*d.d,X[p.id].t=
 nf:d=>{wake();const p=C().pend[d.i];p.f=d.f;note(p);render()},
 undo1:()=>{const c=C(),o=c.pend;Object.assign(c,JSON.parse(c.un),{un:null,rest:null,fix:0,end:0});if(!c.pc)c.pend.forEach((p,j)=>{if(o[j]?.di===p.di&&!p.k){p.r=o[j].r;p.f=o[j].f;note(p)}});go()},
 opt:()=>opt(),fix:()=>{$('dlg').close();C().fix=1;go2()},fixok:()=>{C().fix=0;go2()},
+fk:d=>{const e=X[F.id],c=C(),t=liveT(e.id),sc=scale(e,c?.plan.eq),l=sc[clamp(ix(sc,curL(e,inP(e.id)))+ +d.d,0,sc.length-1)];
+  if(l===F.l){if(F.ex)S.ex[e.id]=clone(F.ex);else delete S.ex[e.id];F.lo.forEach(([p,v])=>{if(v!=null)p.loads[e.id]=v;else if(p.loads)delete p.loads[e.id]});
+    if(c&&c.kl){if(F.kl!=null)c.kl[e.id]=F.kl;else delete c.kl[e.id]}
+    if(t){c.tg[e.id]=clone(F.t);if(!F.man)delete c.man[e.id];c.un=F.un;c.pend?.forEach((p,i)=>p.k=F.pk[i]);c.st.forEach((s,i)=>{if(s.w&&F.ws[i]!=null)s.l=F.ws[i]})}}
+  else{keepL(e,l,F.ex);if(t)liveL(e,F.t,l,F.l,F.ws)}
+  render();$('fch').innerHTML=chargeH(e);const q=[...$('fch').querySelectorAll('.sq')];(q.find(x=>x.dataset.d===d.d&&!x.disabled)||q.find(x=>!x.disabled))?.focus({preventScroll:true})},
 kgs:d=>{const c=C(),s=c.st[c.i],e=X[s.id],sc=scale(e,c.plan.eq),g=c.tg[s.id],i=ix(sc,g.l),k=clamp(i+ +d.d,0,sc.length-1);if(k===i)return;
-  c.tg[s.id]={l:sc[k],r:g.c?12:k>i?e.lo:g.s?.[1]?.l===sc[k]?g.s[1].r:Math.min(g.r,hiE(e,sc[k])),...(g.c&&{c:1})};(c.man??={})[s.id]=1;c.pend?.forEach(p=>{if(p.id===s.id)p.k=1});feelN=null;render();opt()},
+const b=S.ex[s.id];liveL(e,g,sc[k],g.l);keepL(e,sc[k],b);render();opt()},
 kgp:d=>chg(p=>{const e=X[p.items[d.i].id],sc=scale(e,p.eq),i=ix(sc,presc(e,p).l);(p.loads??={})[e.id]=sc[clamp(i+ +d.d,0,sc.length-1)]}),
 pswap:()=>{const c=C();pick('Remplacer par',alts(X[c.st[c.i].id],c.plan,c.st.filter(s=>s.k==='s').map(s=>s.id)),'pswapok')},
 pswapok:d=>{$('dlg').close();const c=C(),o=c.st[c.i].id;c.st.forEach((s,i)=>{if(i>=c.i&&s.id===o)s.id=d.v});c.tg[d.v]=presc(X[d.v],c.plan);c.un=null;go()},
