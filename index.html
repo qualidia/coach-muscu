@@ -82,6 +82,7 @@ a{color:var(--redtx)}
 .duo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.duo2 button{font-size:15px;padding:8px 6px}.duo2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .deux{display:flex;background:var(--soft);border-radius:10px;flex:none}.deux button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .hero .corps2{display:flex;justify-content:center;gap:44px;margin:10px 0 0}.hero .corps2 svg{width:73px;height:190px;margin:0}
+.fic{min-height:100dvh;display:flex;flex-direction:column}.fic .hero{padding:8px 18px 16px}.fic .hero>.row button{background:#0003;color:#fff}.fic h1{font-size:38px;overflow-wrap:anywhere}.fic .hero .corps2{gap:14px;margin:0;flex:none}.fic .hero .corps2 svg{width:46px;height:120px}.fic .strip{height:10px;margin:14px 0 5px}.fic h2{font-size:23px;margin:16px 0 4px}.fic .pre{display:grid;grid-template-columns:82px minmax(0,1fr);gap:8px;padding:5px 0;line-height:1.35}.fic .pre span span{display:block}.fic button.lf{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;width:100%;min-height:48px;border-radius:0;border-top:1px solid var(--line);background:none;text-align:left;line-height:1.25;padding:4px 0}.fic .lf>span{font-weight:400}.fic .lf>span:last-child{text-align:right;max-width:170px}.fic .pied{padding:10px 18px calc(14px + env(safe-area-inset-bottom))}
 button.noir{background:var(--ink);color:var(--bg);width:100%;min-height:60px;font-size:18px;display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding:8px 16px}
 </style>
 </head>
@@ -93,7 +94,7 @@ button.noir{background:var(--ink);color:var(--bg);width:100%;min-height:60px;fon
 <script>
 {
 /* VERSION affichée sous les onglets : à chaque publication, n + 1 et date du jour */
-const VER={n:6,d:'31 déc. 2026'};
+const VER={n:7,d:'2 janv. 2027'};
 /* ---------- Données ---------- */
 const DB=[2.5,3.5,4.5,5.5,6.5,8,9,10,11.5,13.5,16,18,20.5,22.5,24];
 const ZN={pec:'Pectoraux',dos:'Dos',epa:'Épaules',bras:'Bras',jam:'Jambes',fes:'Fessiers',abd:'Abdos'};
@@ -405,7 +406,7 @@ function mgen0(p){const w=WC(p.dur);p.warm.min=w[0];p.cool.min=w[1];if(p.man){if
   plus(p);return p}
 const prefs=()=>({eq:S.plan?.eq||['w','h','b','c'],menage:S.plan?.menage||[],forme:S.plan?.forme||'normal'});
 const mk2=()=>({v:2,type:'libre',dur:S.dur<=30?30:S.dur<=45?45:60,zones:[],...prefs(),mus:{},place:'plus',man:0,warm:{min:8,k:'auto',mob:true,ramp:true},cool:{min:8,pick:null},cardio:{k:'aucun',min:10,place:'fin'},items:[]});
-const inL=()=>sub==='mus'||sub==='lib';
+const inL=()=>['mus','lib','lfic'].includes(sub);
 /* muscles choisis = muscles des exercices présents */
 const msync=p=>{const h=new Set(p.items.map(q=>MX[q.id]));for(const m in p.mus)if(!h.has(m))delete p.mus[m];h.forEach(m=>p.mus[m]??=1);if(!p.items.length)p.man=0};
 const lname=p=>{const a=Object.keys(MZ).filter(m=>p.mus[m]).map(m=>MZ[m].toLowerCase());return a.length>3||!a.length?'Séance libre':'Séance libre : '+rl(a)};
@@ -752,7 +753,7 @@ function vLib(){const p=plan(),v=mvol(p.items),n=p.items.length,ns=p.items.reduc
   <h1 style="font-size:34px;margin-top:12px">Ta séance, ${est(p)} min</h1><p class="sm mut">${pl(n,'exercice')}, ${pl(ns,'série')}. Touche un exercice pour le régler.</p>
   ${o?`<div class="warn row btw" style="margin:6px 0 10px;padding:6px 6px 6px 12px"><span class="sm">${MZ[o]} sans ${MZ[op(o)].toLowerCase()} : ajoute son opposé\u00a0?</span><button data-a="mopp" data-v="${op(o)}" style="background:var(--bg);color:var(--ink);flex:none">Ajouter</button></div>`:''}
   <div class="list">${p.items.map((q,i)=>{const e=X[q.id],t=presc(e,p);return`<button class="li" data-a="me" data-i="${i}"><span><b>${e.n}</b><span class="mut sm">${MZ[MX[e.id]]}${q.link&&p.items[i+1]?', enchaîné avec le suivant':''}</span></span><span class="r"><b>${planT(e,q,t)}</b><span class="mut sm">${isCal(e,p)?'essai à ':''}${planL(e,q,t)}</span></span></button>`}).join('')}</div>
-  <p><button data-a="add">Ajouter un exercice</button></p>${warnH(p)}${calH(p)}
+  <p class="row"><button class="f" data-a="add">Ajouter un exercice</button><button data-a="fic" ${n?'':'disabled'}>Voir la fiche</button></p>${warnH(p)}${calH(p)}
   <p class="sm mut">Échauffement ${p.warm.min} min et étirements ${p.cool.min} min compris.</p>
   <div class="pied"><div class="duo2" role="group" aria-label="Place dans ta semaine"><button data-a="mpl" data-v="plus" aria-pressed="${p.place==='plus'}">En plus du programme</button><button data-a="mpl" data-v="rem" aria-pressed="${p.place==='rem'}">Remplace la prochaine</button></div>
   <p class="sm mut">${p.place==='plus'?`Ta prochaine séance prévue reste : ${nx}.`:`Remplace ${nx}. Ensuite : ${n2}.`}</p><button class="go" data-a="start" ${n?'':'disabled'}>Démarrer</button></div></div>`}
@@ -772,7 +773,7 @@ function vHome(){
   <div class="corps2">${hc('f')}${hc('b')}</div>
   <div class="strip" aria-hidden="true">${seg.map(s=>`<i class="${s[1]?'x':''}" style="flex:${s[0]}"></i>`).join('')}</div>
   <div class="row btw sm"><span>Échauffement</span><span>Ateliers</span><span>Étirements</span></div>
-  <div style="height:16px"></div><button class="go" data-a="start" ${p.items.length||p.cardio.k!=='aucun'?'':'disabled'}>Démarrer</button><button class="alt" data-a="perso">Personnaliser</button></section>
+  <div style="height:16px"></div><button class="go" data-a="start" ${p.items.length||p.cardio.k!=='aucun'?'':'disabled'}>Démarrer</button><div class="duo2" style="gap:10px"><button class="alt" data-a="fic">Voir la fiche</button><button class="alt" data-a="perso">Personnaliser</button></div></section>
   <div class="pad"><button class="noir" data-a="mus"><span style="text-align:left">Choisir mes muscles${lb?`<br><span class="sm" style="font-weight:400">Séance libre en préparation, ${pl(lb,'exercice')}</span>`:''}</span><span aria-hidden="true">›</span></button>${stored?'':'<div class="warn">La sauvegarde est indisponible dans ce navigateur : ta séance ne sera pas conservée.</div>'}
   ${S.level?'':`<div class="note"><b>Quel est ton niveau ?</b><p class="sm mut">Il sert à fixer tes premières charges.</p>${chips('level',LV,'')}</div>`}
   ${dl()?`<div class="note">Semaine allégée en cours : charges réduites, moitié moins de séries.</div>`:need?`<div class="note"><b>Six semaines d’affilée : c’est le moment d’alléger.</b><p class="sm">Pendant 7 jours, je réduis les charges et les séries.</p><button data-a="deload">Commencer</button> <button class="txt" data-a="later">Dans une semaine</button></div>`:''}
@@ -782,6 +783,27 @@ function vHome(){
   ${p.items.map((q,i)=>{const e=X[q.id],t=presc(e,p);return`<button class="li" data-a="info" data-v="${e.id}"><span><b>${e.n}</b><span class="mut sm">${ZN[e.z]}${q.link&&p.items[i+1]?', enchaîné avec le suivant':''}</span></span><span class="r"><b>${planT(e,q,t)}</b><span class="mut sm">${isCal(e,p)?'essai à ':''}${planL(e,q,t)}</span></span></button>`}).join('')}
   ${p.cardio.k!=='aucun'?`<div><b>${CA[p.cardio.k]}</b><span class="mut sm"> ${p.cardio.k==='sac'?pl(rounds(p.cardio),'round')+' de 2 min, ':''}${p.cardio.min} min, ${p.cardio.place==='fin'?'après':'avant'} les ateliers</span>${p.type==='prevue'&&!p.cSet&&S.goal==='mixte'&&!p.bx&&q44()?'<br><span class="sm mut">Pas plus de 5 rounds : tu as fait un 4 × 4 cette semaine.</span>':''}</div>`:''}
   ${p.cool.min?`<div><b>Étirements</b><span class="mut sm"> ${p.cool.min} min</span></div>`:''}</div>${endur()}</div>`}
+/* ---------- Fiche d'avant-séance : lecture seule, tout vient de plan() ---------- */
+const WPO={psquat:'Power Squat',tirage:'Tirage vertical',rowbas:'Poulie basse, poignée en V',curlp:'Poulie basse, barre droite',tripoulie:'Poulie haute, barre droite',presse:'Presse',butterfly:'Butterfly',legext:'Extension de jambes',genoux:'Chaise à abdos'};
+const BPO={di:'incliné à 30°',devep:'dossier presque vertical'};
+function aPrep(p){const o=[],a=p.items.map(q=>({e:X[q.id],q,t:presc(X[q.id],p)})),has=i=>p.items.some(q=>q.id===i),u=x=>[...new Set(x)],
+  ls=x=>u((isCal(x.e,p)?[x.t]:planS(x.q,x.t)).map(s=>s.l)),c=p.warm.min&&wk(p)!=='aucun'?[CA[wk(p)]]:[];
+  if(p.cardio.k!=='aucun')c.push(CA[p.cardio.k]);if(c.length)o.push(['Cardio',u(c).map((v,i)=>i?v.toLowerCase():v).join(', puis ')]);
+  const h=a.filter(x=>(x.e.t==='db'||x.e.t==='d1')&&x.t.l);
+  if(h.length)o.push(['Haltères',h.flatMap(x=>ls(x).map(l=>num(l)+'\u00a0kg'+(x.e.t==='d1'?' (un\u00a0seul)':''))).filter((v,i,b)=>v!==b[i-1]).join(', puis ')]);
+  const b=a.filter(x=>x.e.eq.includes('b'));if(b.length)o.push(['Banc',u(b.map(x=>BPO[x.e.id]||'à plat')).join(', puis ')]);
+  const w=a.filter(x=>x.e.eq==='w');if(w.length)o.push(['Weider',w.map(x=>`<span>${WPO[x.e.id]||x.e.n}${x.e.t==='st'?' : '+ls(x).map(l=>pl(l,'plaque')).join(', puis '):''}</span>`).join('')]);
+  if(has('glisse')||has('pont'))o.push(['Serviette',[has('glisse')?'sous les talons, sur sol lisse':'',has('pont')?'sur le bassin, sous l’haltère':''].filter(Boolean).join(' ; ')]);
+  return o}
+function vFic(){const p=plan(),n=p.items.length,ns=p.items.reduce((a,q)=>a+q.sets,0),ca=p.cardio.k==='aucun'?0:p.cardio.min,m=est(p),x=2*p.items.filter(q=>isCal(X[q.id],p)).length,mu=new Set(p.items.map(q=>MX[q.id])),
+  hc=v=>corps(v,k=>mu.has(k)?'#c8202f':'#8896a2','',['#fff','#c0c9cf']),d=new Date(Date.now()+(m+x)*6e4),car=ca?[[CA[p.cardio.k],ca]]:[],deb=p.cardio.place==='debut',
+  part=[['Échauffement',p.warm.min],...(deb?car:[]),['Exercices',m-p.warm.min-p.cool.min-ca,1],...(deb?[]:car),['Étirements',p.cool.min]].filter(a=>a[1]>0),pr=aPrep(p);
+  return`<div class="fic"><section class="hero"><div class="row btw"><button data-a="${inL()?'mgo':'home'}">Retour</button><span class="sm">Fiche de séance</span></div>
+  <div class="row btw" style="align-items:flex-start;margin-top:8px"><div><h1${pname(p).length>26?' style="font-size:28px"':''}>${esc(pname(p)).replace(' :',' :')}</h1><p style="font-size:18px;margin-top:8px"><b>${m+x} min</b>, fin vers ${d.getHours()} h ${String(d.getMinutes()).padStart(2,'0')}</p>${n?`<p style="margin-top:2px">${pl(n,'exercice')}, ${pl(ns,'série')}</p>`:''}${x?`<p class="sm" style="margin-top:2px">Dont ${x} min pour chercher tes charges</p>`:''}</div>${n?`<div class="corps2">${hc('f')}${hc('b')}</div>`:''}</div>
+  <div class="strip" aria-hidden="true">${part.map(a=>`<i class="${a[2]?'x':''}" style="flex:${a[1]}"></i>`).join('')}</div><div class="sm" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px">${part.map(a=>`<span>${a[0]} ${a[1]} min</span>`).join('')}</div></section>
+  <div class="pad">${pr.length?`<h2>À préparer</h2>${pr.map(a=>`<div class="pre"><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}`:''}
+  ${n?`<h2>Au programme</h2>${p.items.map((q,i)=>{const e=X[q.id],t=presc(e,p);return`<button class="lf" data-a="info" data-v="${e.id}"><span class="mut">${i+1}</span><b>${e.n}</b><span><b>${planT(e,q,t)}</b><br><span class="mut sm">${isCal(e,p)?'essai à ':''}${planL(e,q,t)}</span></span></button>`}).join('')}`:''}</div>
+  <div class="pied"><button class="go" data-a="start" ${n||ca?'':'disabled'}>Démarrer</button></div></div>`}
 function vPerso(){const p=plan();return`<div class="pad"><div class="row btw" style="padding-top:12px"><button data-a="home">Retour</button><button data-a="undo" ${hist.length?'':'disabled'}>Annuler</button></div>
   <h1 style="margin-top:16px">Personnaliser</h1><p>${est(p)} min environ. Le coach propose les charges, tu peux les changer. Il fixe les répétitions.</p>${warnH(p)}
   <h2>Durée</h2>${chips('dur',{20:'20 min',30:'30 min',45:'45 min',60:'60 min',75:'75 min'},p.dur)}
@@ -980,8 +1002,8 @@ let lastV='';
 function render(){
   setGoal();
   const v=S.tp?'test':summary?'sum':S.cur?'play'+S.cur.i+!!S.cur.rest+!!S.cur.fix+!!S.cur.end:tab+sub;
-  $('app').innerHTML=S.tp?vTest():summary?vSum():S.cur?vPlay():sub==='perso'?vPerso():sub==='mus'?vMus():sub==='lib'?vLib():{seance:vHome,ex:vEx,suivi:vSuivi,conseils:vConseils,profil:vProfil}[tab]();
-  const n=$('nav');n.hidden=!!(S.cur||summary||S.tp||inL());n.style.display=n.hidden?'none':'';document.body.style.paddingBottom=n.hidden?'0':'';
+  $('app').innerHTML=S.tp?vTest():summary?vSum():S.cur?vPlay():sub==='perso'?vPerso():sub==='mus'?vMus():sub==='lib'?vLib():sub==='fic'||sub==='lfic'?vFic():{seance:vHome,ex:vEx,suivi:vSuivi,conseils:vConseils,profil:vProfil}[tab]();
+  const n=$('nav');n.hidden=!!(S.cur||summary||S.tp||inL()||sub==='fic');n.style.display=n.hidden?'none':'';document.body.style.paddingBottom=n.hidden?'0':'';
   n.innerHTML=Object.entries({seance:'Séance',suivi:'Synthèse',ex:'Exercices',conseils:'Conseils',profil:'Profil'}).map(([k,t])=>`<button data-a="tab" data-v="${k}" ${tab===k?'aria-current="page"':''}>${t}</button>`).join('')+`<p>Version ${VER.n}, ${VER.d}</p>`;
   if(v!==lastV){aT=0}drawA();if(v!==lastV)scrollTo(0,0);lastV=v;save()}
 let tt=0,tundo=null;
@@ -1048,7 +1070,7 @@ stp:d=>{const s=$('steps');s.scrollBy({left:d.d*(s.firstElementChild.offsetWidth
 tab:d=>{tab=d.v;sub='';render()},home:()=>{tab='seance';sub='';render()},perso:()=>{sub='perso';render()},
 undo:()=>{const l=inL(),h=(l?histL:hist).pop();if(h)S[l?'lib':'plan']=JSON.parse(h);render()},
 mus:()=>{const o=sub==='lib';sub='mus';const p=plan();if(!o&&!p.man){Object.assign(p,prefs());for(const m in p.mus)if(!mex(m,p).length)delete p.mus[m];mgen(p)}render()},
-mgo:()=>{sub='lib';render()},mface:d=>{mv=d.v;render()},mpl:d=>chg(p=>p.place=d.v,1),
+mgo:()=>{sub='lib';render()},fic:()=>{sub=inL()?'lfic':'fic';render()},mface:d=>{mv=d.v;render()},mpl:d=>chg(p=>p.place=d.v,1),
 mdur:d=>chg(p=>{p.dur=+d.v;mgen(p)},1),mclr:()=>chg(p=>{p.mus={};p.items=[];p.man=0},1),
 /* un appui : choisi ; deux : priorité ; trois : enlevé. Après un réglage à la main, les autres exercices ne bougent pas */
 mt:d=>{const m=d.v,p=plan(),v=((p.mus[m]||0)+1)%3;if(v===1&&!mex(m,p).length){toast('Aucun exercice possible pour ce muscle avec ton matériel et ta zone à ménager.');return}
